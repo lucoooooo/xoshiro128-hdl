@@ -7,37 +7,79 @@ module xoshiro128(
     output[31:0] result,
     output busy,
 );
-    wire seed_valid = 1'b0;
-    wire request_valid = 1'b0;
-    wire seed_zero = 1'b0;
-    wire request_ready = 1'b0;
-    wire seed_ready = 1'b0;
-    wire en0,en1,en2,en3;
-    wire c1,c2,commit_state;
-    wire add_sel;
+    //segnali vari
+    wire seed_valid;
+    wire request_valid;
+    wire seed_zero;
+    wire request_ready;
+    wire seed_ready;
 
-    control_unit fsm (
-        seed_valid (.seed_valid),
-        request_valid (.request_valid),
-        reseed (.reseed),
-        seed_zero (.seed_zero)
-        request_ready (.request_ready),
-        seed_ready (.seed_ready)
-        result_valid (.result_valid),
-        busy (.busy),
-        en0 (.en0),
-        en1 (.en1),
-        en2 (.en2),
-        en3 (.en3),
-        c1 (.c1),
-        c2 (.c2),
-        commit_state (.commit_state),
-        seed_error (.seed_error),
-        add_sel (.add_sel)
+    //enable registri di stato interni
+    wire en0;
+    wire en1;
+    wire en2;
+    wire en3;
+
+    // registri di stato interni 4x32 [seed da 128 bit]
+    
+    reg [31:0]s0;
+    reg [31:0]s1;
+    reg [31:0]s2;
+    reg [31:0]s3;
+
+    //enable non mi ricordo di cosa :)
+    wire c1;
+    wire c2;
+    wire commit_state;
+
+    wire add_sel; //select mux dell'adder
+
+    //control unit
+    control_unit cu (
+        .clk (clk),
+        .rst_n (rst_n),
+        .seed_valid (seed_valid),
+        .request_valid (request_valid),
+        .reseed (reseed),
+        .seed_zero (seed_zero)
+        .request_ready (request_ready),
+        .seed_ready (seed_ready)
+        .result_valid (result_valid),
+        .busy (busy),
+        .en0 (en0),
+        .en1 (en1),
+        .en2 (en2),
+        .en3 (en3),
+        .c1 (c1),
+        .c2 (c2),
+        .commit_state (commit_state),
+        .seed_error (seed_error),
+        .add_sel (add_sel)
     );
 
-    datapath datapath (
-
+    //datapath
+    datapath dp (
+        .seed_data (seed_data),
+        .s0 (s0),
+        .s1 (s1),
+        .s2 (s2),
+        .s3 (s3),
+        .request_ready (request_ready),
+        .seed_ready (seed_ready),
+        .result_valid (result_valid),
+        .busy (busy),
+        .en0 (en0),
+        .en1 (en1),
+        .en2 (en2),
+        .en3 (en3),
+        .c1 (c1),
+        .c2 (c2),
+        .commit_state (commit_state),
+        .seed_error (seed_error),
+        .add_sel (add_sel),
+        .reseed (reseed),
+        .seed_zero (seed_zero),
+        .result (result),
     );
 
 endmodule;

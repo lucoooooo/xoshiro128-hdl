@@ -1,4 +1,6 @@
-module fsm(
+module control_unit(
+    input clk,
+    input rts_n,
     input seed_valid,
     input request_valid,
     input reseed,
@@ -15,7 +17,7 @@ module fsm(
     output c2,
     output commit_state,
     output seed_error,
-    output add_sel
+    output add_sel,
 );
 
 endmodule;
