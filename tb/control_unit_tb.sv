@@ -23,7 +23,7 @@ module control_unit_tb;
     wire [2:0] current_state;
 
     
-    initial #5 clk = !clk;
+    always #5 clk = !clk;
 
     control_unit DUT (
         .clk (clk),
@@ -31,11 +31,11 @@ module control_unit_tb;
         .seed_valid (seed_valid),
         .request_valid (request_valid),
         .reseed (reseed),
-        .seed_zero (seed_zero)
+        .seed_zero (seed_zero),
         .request_ready (request_ready),
-        .seed_ready (seed_ready)
+        .seed_ready (seed_ready),
         .result_valid (result_valid),
-        .result_ready (result_ready)
+        .result_ready (result_ready),
         .busy (busy),
         .en0 (en0),
         .en1 (en1),
@@ -45,27 +45,36 @@ module control_unit_tb;
         .c2 (c2),
         .commit_state (commit_state),
         .seed_error (seed_error),
-        .add_sel (add_sel)
+        .selector (selector),
+        .current_state (current_state)
     );
 
-    initial
-    begin
-        seed_valid = 1'b1;
-        wait(seed_ready) @ (posedge clk);
+// 2. GESTIONE DEL RESET E DELLA STIMOLAZIONE
+    initial begin
+        // Inizializzazione ingressi
+        rst_n = 1'b0;
         seed_valid = 1'b0;
-        #1 seed_valid = 1'b1;
-        wait(seed_ready) @ (posedge clk);
-        seed_valid = 1'b0;
-        #1 seed_valid = 1'b1;
-        wait(seed_ready) @ (posedge clk);
-        seed_valid = 1'b0;
-        #1 seed_valid = 1'b1;
-        wait(seed_ready) @ (posedge clk);
-        seed_valid = 1'b0;
+        
+        // Aspetta qualche colpo di clock con reset attivo
+        #20;
+        rst_n = 1'b1; // Rilascia il reset
+        @(posedge clk);
 
-        $display("stato corrente: %b", current_state);
+        $display("Inizio caricamento seed...");
+        
+        // Ripeti per caricare i 4 pezzi di seed + 1 controllo
+        repeat (4) begin
+            @(posedge clk);
+            seed_valid = 1'b1;
+            // Aspettiamo che la FSM segnali seed_ready o diamo tempo al clock
+            wait(seed_ready)@(posedge clk);
+            seed_valid = 1'b0;
+            #10; // piccolo spazio tra un invio e l'altro
+        end
 
-
+        #20;
+        $display("Stato corrente finale: %b", current_state);
+        $stop;
     end
 
 endmodule;

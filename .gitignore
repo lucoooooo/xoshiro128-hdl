@@ -1,0 +1,8 @@
+# File di backup generali e specifici per SystemVerilog
+*.bak
+*.sv.bak
+*.svh.bak
+
+# File temporanei degli editor (es. Vim, Emacs)
+*~
+.#*

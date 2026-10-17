@@ -1,25 +1,25 @@
 module control_unit(
-    input clk,
-    input rts_n,
-    input seed_valid,
-    input request_valid,
-    input reseed,
-    input seed_zero,
-    input result_valid,
-    output request_ready,
-    output seed_ready,
-    output result_ready,
-    output busy,
-    output en0,
-    output en1,
-    output en2,
-    output en3,
-    output c1,
-    output c2,
-    output commit_state,
-    output seed_error,
-    output selector,
-    output reg [2:0] current_state;
+    input reg clk,
+    input reg rst_n,
+    input reg seed_valid,
+    input reg request_valid,
+    input reg reseed,
+    input reg seed_zero,
+    input reg result_valid,
+    output reg request_ready,
+    output reg seed_ready,
+    output reg result_ready,
+    output reg busy,
+    output reg en0,
+    output reg en1,
+    output reg en2,
+    output reg en3,
+    output reg c1,
+    output reg c2,
+    output reg commit_state,
+    output reg seed_error,
+    output reg selector,
+    output reg [2:0] current_state // Ci serve per il modelsim
 );
     localparam LOAD_SEED = 3'b000;
     localparam IDLE = 3'b001;
@@ -31,23 +31,21 @@ module control_unit(
     reg [2:0] counter_seed;
     //reg [2:0] current_state;
     reg [2:0] next_state;
-    reg seed_reset = 1'b0;
 
 
     // state register
-    always_ff @(posedge clk or negedge rst_n)
-        begin
-            if(!rst_n or seed_reset) begin
-                current_state <= LOAD_SEED;
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            current_state <= LOAD_SEED;
+            counter_seed  <= 3'd0;
+        end else begin
+            current_state <= next_state;
+            if ((current_state == LOAD_SEED && counter_seed == 3'd4 && seed_zero) || (current_state == IDLE && reseed))
                 counter_seed <= 3'd0;
-                seed_reset <= 1'b0;
-            end
-            else begin
-                current_state <= next_state;
-                if(next_state == LOAD_SEED)
-                    counter_seed <= counter_seed + 3'd1;
-            end
-        end 
+            else if (current_state == LOAD_SEED && counter_seed < 3'd4 && seed_valid)
+                counter_seed <= counter_seed + 3'd1;
+        end
+    end 
 
     //next state & output logic
     always_comb 
@@ -63,30 +61,37 @@ module control_unit(
         c2 = 1'b0;
         commit_state = 1'b0;
         selector = 1'b0;
+        request_ready = 1'b0;
+        result_ready = 1'b0;
+        seed_error = 1'b0;
+        busy = 1'b0;
         case(current_state)
             LOAD_SEED: begin
-                seed_ready = 1'b0;
+                seed_ready = 1'b1;
                 if(counter_seed == 3'd4)
                 begin
                     seed_ready = 1'b0;
                     if(seed_zero)
                     begin
                         seed_error = 1'b1;
-                        seed_reset = 1'b1;
                         next_state = LOAD_SEED;
                     end else
-                        next_state = IDLE;
+                        begin
+                            seed_error = 1'b0;
+                            next_state = IDLE;
+                        end
+                        
                 end else if (seed_valid)
                 begin
                     next_state = LOAD_SEED;
-                    seed_ready = 1'b1;
-                    case(counter_seed):
-                        3'd1: en0 = 1'b1; 
-                        3'd2: en1 = 1'b1;
-                        3'd3: en2 = 1'b1;
-                        3'd4: en3 = 1'b1;
+                    case(counter_seed)
+                        3'd0: en0 = 1'b1;
+                        3'd1: en1 = 1'b1; 
+                        3'd2: en2 = 1'b1;
+                        3'd3: en3 = 1'b1;
                         default:;
-                end
+                    endcase
+			    end
             end
             IDLE: begin
                 request_ready = 1'b1;
@@ -97,7 +102,6 @@ module control_unit(
                 end else if (reseed)
                 begin
                     next_state = LOAD_SEED;
-                    seed_reset = 1'b1;
                 end
             end
             STAGE_1: begin
@@ -123,6 +127,7 @@ module control_unit(
                 end
             end
             default: next_state = LOAD_SEED;
+        endcase
     end
     
 
