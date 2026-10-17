@@ -3,13 +3,14 @@ module xoshiro128(
     input clk,
     input rst_n,
     input reseed,
+    input seed_valid,
+    input request_valid,
+    input result_valid,
     output seed_error,
-    output[31:0] result,
+    output[31:0] result_data,
     output busy,
 );
     //segnali vari
-    wire seed_valid;
-    wire request_valid;
     wire seed_zero;
     wire request_ready;
     wire seed_ready;
