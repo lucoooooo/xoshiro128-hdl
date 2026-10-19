@@ -60,11 +60,9 @@ module xoshiro128(
 
     //datapath
     datapath dp (
+        .clk (clk),
+        .rst_n (rst_n),
         .seed_data (seed_data),
-        .s0 (s0),
-        .s1 (s1),
-        .s2 (s2),
-        .s3 (s3),
         .request_ready (request_ready),
         .seed_ready (seed_ready),
         .result_valid (result_valid),
@@ -80,6 +78,10 @@ module xoshiro128(
         .add_sel (add_sel),
         .reseed (reseed),
         .seed_zero (seed_zero),
+        .s0 (s0),
+        .s1 (s1),
+        .s2 (s2),
+        .s3 (s3),
         .result (result),
     );
 

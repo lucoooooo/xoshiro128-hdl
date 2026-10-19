@@ -1,9 +1,7 @@
 module datapath (
+    input clk,
+    input rst_n,
     input [31:0] seed_data,
-    input [31:0] s0,
-    input [31:0] s1,
-    input [31:0] s2,
-    input [31:0] s3,
     input request_ready,
     input seed_ready,
     input result_valid,
@@ -17,23 +15,39 @@ module datapath (
     input add_sel,
     input reseed,
     output seed_zero,
-    output [31:0] result,
+    output [31:0] s0,
+    output [31:0] s1,
+    output [31:0] s2,
+    output [31:0] s3,
+    output [31:0] result
 );
 
-wire [31:0] seed_data_tmp;
-reg [31:0] s0_tmp;
-reg [31:0] s1_tmp;
-reg [31:0] s2_tmp;
-reg [31:0] s3_tmp;
-reg [31:0] t;
-reg [31:0] s1_prod5;
-wire [31:0] res_rotl_9;
+//LOAD_SEED
+wire [31:0] seed0_data_tmp;
+wire [31:0] seed1_data_tmp;
+wire [31:0] seed2_data_tmp;
+wire [31:0] seed3_data_tmp;
+
+// ciclo 1
+wire [31:0] shift9;
 wire [31:0] res_adder;
 wire [31:0] res_mux_c1_1;
 wire [31:0] res_mux_c1_2;
-wire [31:0] s1_rotl2;
-wire [31:0] s1_rotl3;
-reg [31:0] s1_rotl7;
+wire [31:0] shift2;
+wire [31:0] shift3;
+reg [31:0] t;
+wire [31:0] s1_prod5;
+
+//ciclo 2
+wire [31:0] s1_rotl7;
+wire [31:0] s0_tmp;
+wire [31:0] s1_tmp;
+wire [31:0] s2_tmp;
+wire [31:0] s3_tmp;
+
+//ciclo 3
+
+
 
 
 // multiplexer che selezionano seed_data (se facciamo reseed o partiamo a freddo) oppure il prossimo stato interno
@@ -41,28 +55,28 @@ mux mux_input_s0 (
     .a (seed_data),
     .b (s0_tmp),
     .sel (commit_state_sel),
-    .c (seed_data_tmp)
+    .c (seed0_data_tmp)
 );
 
 mux mux_input_s1 (
     .a (seed_data),
     .b (s1_tmp),
     .sel (commit_state_sel),
-    .c (seed_data_tmp)
+    .c (seed1_data_tmp)
 );
 
 mux mux_input_s2 (
     .a (seed_data),
     .b (s2_tmp),
     .sel (commit_state_sel),
-    .c (seed_data_tmp)
+    .c (seed2_data_tmp)
 );
 
 mux mux_input_s3 (
     .a (seed_data),
     .b (s3_tmp),
     .sel (commit_state_sel),
-    .c (seed_data_tmp)
+    .c (seed3_data_tmp)
 );
 
 // registri di stato
@@ -70,76 +84,66 @@ register s0_r0 (
     .clk (clk),
     .rst_n (rst_n),
     .we (en0),
-    .data (seed_data_tmp),
+    .data (seed0_data_tmp),
     .out (s0)
 );
 register s1_r1 (
     .clk (clk),
     .rst_n (rst_n),
     .we (en1),
-    .data (seed_data_tmp),
+    .data (seed1_data_tmp),
     .out (s1)
 );
 register s2_r2 (
     .clk (clk),
     .rst_n (rst_n),
     .we (en2),
-    .data (seed_data_tmp),
+    .data (seed2_data_tmp),
     .out (s2)
 );
 register s3_r3(
     .clk (clk),
     .rst_n (rst_n),
     .we (en3),
-    .data (seed_data_tmp),
+    .data (seed3_data_tmp),
     .out (s3)
 );
 
 //controllo seed
 
-always_comb begin 
-    seed_zero =  (s0 | s1 | s2 | seed_data) == 32'd0;
-end
+assign seed_zero = (s0 | s1 | s2 | seed_data) == 32'd0;
 
 // ciclo 1
 
-rotl rotl_2(
-    .x (res_mux_c1_1),
-    .n (5'd2),
-    .result (s1_rotl2)
-);
-rotl rotl_3(
-    .x (res_mux_c1_1),
-    .n (5'd3),
-    .result (s1_rotl7_rotl3)
-);
-rotl rotl_7(
+always_ff @(posedge clk or negedge rst_n) begin
+    if(!rst_n)
+        t <= 32'd0;
+    else if (c1)
+        t <= s1 << 5'd9;
+end
 
-);
+assign shift2 = s1 << 5'd2; // shift per fare s1*5 => (X << 2 ) + X
+assign shift9 = s1 << 5'd9;
+assign shift3 = s1_rotl7 << 5'd3; //shift per fare ROTL32(s1 * 5, 7) * 9 => (X <<3 ) + X
 
-rotl rotl_9(
-    .x (s1),
-    .n (5'd9),
-    .result (res_rotl_9)
-)
 
 mux mux_c1_1(
-    .a (s1_rotl7),
+    .a (s1_rotl7), 
     .b (s1),
     .sel (add_sel),
     .c (res_mux_c1_1)
-)
+);
 mux mux_c1_2(
-    .a (s1_rotl7),
-    .b (s1_rotl2), //shift logico 2
+    .a (shift3), // ROTL32(s1 * 5, 7) * 9
+    .b (shift2), // s1 * 5
     .sel (add_sel),
     .c (res_mux_c1_2)
-)
+);
 
 adder adder(
-   .a (res_mux_c1_1),
-   .b (res_mux_c1_2),
-   .c (res_adder)
+    .a (res_mux_c1_1),
+    .b (res_mux_c1_2),
+    .c (res_adder)
 );
 
 register prod5 (
@@ -149,43 +153,40 @@ register prod5 (
     .data (res_adder),
     .out (s1_prod5)
 );
-register t (
-    .clk (clk),
-    .rst_n (rst_n),
-    .we (c1),
-    .data (res_rotl_9),
-    .out (t)
-);
+
+//ciclo 2
+
+//ciclo 3
 
 // registri dei valori intermedi nel ciclo 2
 register tmp_r0 (
     .clk (clk),
     .rst_n (rst_n),
     .we (c2),
-    .data (seed_data_tmp),
+    .data (),
     .out (s0_tmp)
 );
 register tmp_r1 (
     .clk (clk),
     .rst_n (rst_n),
     .we (c2),
-    .data (seed_data_tmp),
+    .data (),
     .out (s1_tmp)
 );
 register tmp_r2 (
     .clk (clk),
     .rst_n (rst_n),
     .we (c2),
-    .data (seed_data_tmp),
+    .data (),
     .out (s2_tmp)
 );
 register tmp_r3(
     .clk (clk),
     .rst_n (rst_n),
     .we (c2),
-    .data (seed_data_tmp),
+    .data (),
     .out (s3_tmp)
 );
 
 
-endmodule;
+endmodule
