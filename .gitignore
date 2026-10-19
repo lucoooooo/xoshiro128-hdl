@@ -3,6 +3,8 @@
 *.sv.bak
 *.svh.bak
 
+
 # File temporanei degli editor (es. Vim, Emacs)
 *~
 .#*
+.vscode
