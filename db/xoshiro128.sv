@@ -23,10 +23,10 @@ module xoshiro128(
 
     // registri di stato interni 4x32 [seed da 128 bit]
     
-    reg [31:0]s0;
-    reg [31:0]s1;
-    reg [31:0]s2;
-    reg [31:0]s3;
+    wire [31:0]s0;
+    wire [31:0]s1;
+    wire [31:0]s2;
+    wire [31:0]s3;
 
     //enable non mi ricordo di cosa :)
     wire c1;
