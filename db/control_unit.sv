@@ -16,7 +16,7 @@ module control_unit(
     output reg en3,
     output reg c1,
     output reg c2,
-    output reg commit_state,
+    output reg commit_state_sel,
     output reg seed_error,
     output reg selector,
     output reg [2:0] current_state // Ci serve per il modelsim
@@ -116,7 +116,11 @@ module control_unit(
             STAGE_3: begin
                 next_state = DONE;
                 selector = 1'b0;
-                commit_state = 1'b1;
+                commit_state_sel = 1'b1;
+                en0 = 1'b1;
+                en1 = 1'b1; 
+                en2 = 1'b1;
+                en3 = 1'b1;
             end
             DONE: begin
                 result_ready = 1'b1;
