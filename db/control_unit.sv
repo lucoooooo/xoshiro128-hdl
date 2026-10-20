@@ -32,7 +32,7 @@ module control_unit(
     //reg [2:0] current_state;
     reg [2:0] next_state;
 
-    assign busy = (current_state == STAGE_1) || (current_state == STAGE_2) || (current_state == STAGE_3) || (current_state == DONE & !result_valid);
+    assign busy = (current_state == STAGE_1) || (current_state == STAGE_2) || (current_state == STAGE_3) || (current_state == DONE);
 
 
     // state register
@@ -98,13 +98,13 @@ module control_unit(
 			    end
             end
             IDLE: begin
-                request_ready = 1'b1;
-                if(request_valid && !reseed)
-                begin
-                    next_state = STAGE_1;
-                end else if (reseed)
-                begin
+                if(reseed) begin
+                    request_ready = 1'b0;
                     next_state = LOAD_SEED;
+                end else begin
+                    request_ready = 1'b1;
+                    if(request_valid)
+                        next_state = STAGE_1;
                 end
             end
             STAGE_1: begin
