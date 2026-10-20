@@ -32,20 +32,28 @@ module control_unit(
     //reg [2:0] current_state;
     reg [2:0] next_state;
 
+    assign busy = (current_state == STAGE_1) || (current_state == STAGE_2) || (current_state == STAGE_3) || (current_state == DONE & !result_valid);
+
 
     // state register
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             current_state <= LOAD_SEED;
             counter_seed  <= 3'd0;
+            seed_error <= 1'b0;
         end else begin
             current_state <= next_state;
+            if((current_state == LOAD_SEED && counter_seed == 3'd4))
+                seed_error <= seed_zero;
             if ((current_state == LOAD_SEED && counter_seed == 3'd4 && seed_zero) || (current_state == IDLE && reseed))
                 counter_seed <= 3'd0;
             else if (current_state == LOAD_SEED && counter_seed < 3'd4 && seed_valid)
                 counter_seed <= counter_seed + 3'd1;
         end
     end 
+
+
+
 
     //next state & output logic
     always_comb 
@@ -59,12 +67,10 @@ module control_unit(
         en3 = 1'b0;
         c1 = 1'b0;
         c2 = 1'b0;
-        commit_state = 1'b0;
+        commit_state_sel = 1'b0;
         selector = 1'b0;
         request_ready = 1'b0;
         result_ready = 1'b0;
-        seed_error = 1'b0;
-        busy = 1'b0;
         case(current_state)
             LOAD_SEED: begin
                 seed_ready = 1'b1;
@@ -73,11 +79,9 @@ module control_unit(
                     seed_ready = 1'b0;
                     if(seed_zero)
                     begin
-                        seed_error = 1'b1;
                         next_state = LOAD_SEED;
                     end else
                         begin
-                            seed_error = 1'b0;
                             next_state = IDLE;
                         end
                         
@@ -98,7 +102,6 @@ module control_unit(
                 if(request_valid && !reseed)
                 begin
                     next_state = STAGE_1;
-                    busy = 1'b1;
                 end else if (reseed)
                 begin
                     next_state = LOAD_SEED;
@@ -126,7 +129,6 @@ module control_unit(
                 result_ready = 1'b1;
                 if(result_valid)
                 begin
-                    busy = 1'b0;
                     next_state = IDLE;
                 end
             end

@@ -6,14 +6,15 @@ module xoshiro128(
     input seed_valid,
     input request_valid,
     input result_valid,
+    output seed_ready,
+    output request_ready,
+    output result_ready,
     output seed_error,
     output[31:0] result_data,
-    output busy,
+    output busy
 );
     //segnali vari
     wire seed_zero;
-    wire request_ready;
-    wire seed_ready;
 
     //enable registri di stato interni
     wire en0;
@@ -31,9 +32,9 @@ module xoshiro128(
     //enable non mi ricordo di cosa :)
     wire c1;
     wire c2;
-    wire commit_state;
+    wire commit_state_sel;
 
-    wire add_sel; //select mux dell'adder
+    wire selector; //select mux dell'adder
 
     //control unit
     control_unit cu (
@@ -42,27 +43,7 @@ module xoshiro128(
         .seed_valid (seed_valid),
         .request_valid (request_valid),
         .reseed (reseed),
-        .seed_zero (seed_zero)
-        .request_ready (request_ready),
-        .seed_ready (seed_ready)
-        .result_valid (result_valid),
-        .busy (busy),
-        .en0 (en0),
-        .en1 (en1),
-        .en2 (en2),
-        .en3 (en3),
-        .c1 (c1),
-        .c2 (c2),
-        .commit_state (commit_state),
-        .seed_error (seed_error),
-        .add_sel (add_sel)
-    );
-
-    //datapath
-    datapath dp (
-        .clk (clk),
-        .rst_n (rst_n),
-        .seed_data (seed_data),
+        .seed_zero (seed_zero),
         .request_ready (request_ready),
         .seed_ready (seed_ready),
         .result_valid (result_valid),
@@ -73,16 +54,35 @@ module xoshiro128(
         .en3 (en3),
         .c1 (c1),
         .c2 (c2),
-        .commit_state (commit_state),
+        .commit_state_sel (commit_state_sel),
         .seed_error (seed_error),
-        .add_sel (add_sel),
+        .selector (selector)
+    );
+
+    //datapath
+    datapath dp (
+        .clk (clk),
+        .rst_n (rst_n),
+        .seed_data (seed_data),
+        .request_ready (request_ready),
+        .seed_ready (seed_ready),
+        .result_valid (result_valid),
+        .result_ready (result_ready),
+        .en0 (en0),
+        .en1 (en1),
+        .en2 (en2),
+        .en3 (en3),
+        .c1 (c1),
+        .c2 (c2),
+        .commit_state_sel (commit_state_sel),
+        .selector (selector),
         .reseed (reseed),
         .seed_zero (seed_zero),
         .s0 (s0),
         .s1 (s1),
         .s2 (s2),
         .s3 (s3),
-        .result (result),
+        .result (result_data)
     );
 
-endmodule;
+endmodule
