@@ -8,7 +8,7 @@ module xoshiro128_tb;
     reg reseed = 1'b0;
     reg [31:0] seed_data;
     reg result_ready = 1'b0;
-    reg [31:0] seeds[4];
+    reg [31:0] seeds[8];
 
     // Outputs
     wire result_valid;
@@ -41,7 +41,7 @@ module xoshiro128_tb;
 
     initial begin
 
-        $readmemh("tv/seeds.hex", seeds);
+        $readmemh("modelsim/tv/seeds.hex", seeds);
 
         #15
 
@@ -79,6 +79,9 @@ module xoshiro128_tb;
             seed_valid = 1'b1;
         end
 
+        @ (posedge clk);
+        seed_valid = 1'b0;
+
         wait (seed_error) @ (posedge clk);
 
         $display("Seed error: %b", seed_error);
@@ -91,17 +94,17 @@ module xoshiro128_tb;
         // Test 6: reset during every operating phase -> TODO
 
         // Test 7: several consecutive requests -> TODO
-
-        for (int i = 0; i < 4; i++) begin
+        /*
+        for (int i = 4; i < 8; i++) begin
             wait(seed_ready) @ (posedge clk);
-            seed_data = ; // Metti i seed
+            seed_data = seeds[i];
             seed_valid = 1'b1;
         end
 
         @ (posedge clk);
         seed_valid = 1'b0;
 
-        for (int i = 0; i < 6; i++) begin
+        for (int i = 0; i < 50; i++) begin
             wait (request_ready) @ (posedge clk);
             request_valid = 1'b1;
             wait (result_valid) @ (posedge clk);
@@ -111,7 +114,7 @@ module xoshiro128_tb;
 
         @ (posedge clk);
         request_valid = 1'b0;
-        
+        */
         $stop;
         
     end
