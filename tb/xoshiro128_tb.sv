@@ -81,6 +81,7 @@ module xoshiro128_tb;
 
         @ (posedge clk);
         seed_valid = 1'b0;
+        reseed = 1'b0;
 
         wait (seed_error) @ (posedge clk);
 
@@ -94,7 +95,7 @@ module xoshiro128_tb;
         // Test 6: reset during every operating phase -> TODO
 
         // Test 7: several consecutive requests -> TODO
-        /*
+        
         for (int i = 4; i < 8; i++) begin
             wait(seed_ready) @ (posedge clk);
             seed_data = seeds[i];
@@ -114,7 +115,7 @@ module xoshiro128_tb;
 
         @ (posedge clk);
         request_valid = 1'b0;
-        */
+        
         $stop;
         
     end
