@@ -1,15 +1,18 @@
 module control_unit(
+
     input clk,
     input rst_n,
     input seed_valid,
     input request_valid,
     input reseed,
     input seed_zero,
-    input result_valid,
+    input result_ready,
+
+
+    output busy,    
+    output reg result_valid,
     output reg request_ready,
     output reg seed_ready,
-    output reg result_ready,
-    output reg busy,
     output reg en0,
     output reg en1,
     output reg en2,
@@ -18,8 +21,8 @@ module control_unit(
     output reg c2,
     output reg commit_state_sel,
     output reg seed_error,
-    output reg selector,
-    output reg [2:0] current_state // Ci serve per il modelsim
+    output reg selector
+    //output reg [2:0] current_state // Ci serve per il modelsim
 );
     localparam LOAD_SEED = 3'b000;
     localparam IDLE = 3'b001;
@@ -29,7 +32,7 @@ module control_unit(
     localparam DONE = 3'b101;
 
     reg [2:0] counter_seed;
-    //reg [2:0] current_state;
+    reg [2:0] current_state;
     reg [2:0] next_state;
 
     assign busy = (current_state == STAGE_1) || (current_state == STAGE_2) || (current_state == STAGE_3) || (current_state == DONE);
@@ -70,7 +73,7 @@ module control_unit(
         commit_state_sel = 1'b0;
         selector = 1'b0;
         request_ready = 1'b0;
-        result_ready = 1'b0;
+        result_valid = 1'b0;
         case(current_state)
             LOAD_SEED: begin
                 seed_ready = 1'b1;
@@ -95,6 +98,7 @@ module control_unit(
                         3'd3: en3 = 1'b1;
                         default:;
                     endcase
+                    
 			    end
             end
             IDLE: begin
@@ -126,8 +130,8 @@ module control_unit(
                 en3 = 1'b1;
             end
             DONE: begin
-                result_ready = 1'b1;
-                if(result_valid)
+                result_valid = 1'b1;
+                if(result_ready)
                 begin
                     next_state = IDLE;
                 end
@@ -137,5 +141,5 @@ module control_unit(
     end
     
 
-endmodule;
+endmodule
 
