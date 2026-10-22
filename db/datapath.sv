@@ -14,7 +14,7 @@ module datapath (
     output [31:0] result
 );
 
-//LOAD_SEED
+// wire LOAD_SEED
 wire [31:0] seed0_data_tmp;
 wire [31:0] seed1_data_tmp;
 wire [31:0] seed2_data_tmp;
@@ -25,7 +25,7 @@ wire [31:0]s1;
 wire [31:0]s2;
 wire [31:0]s3;
 
-// ciclo 1
+// wire STAGE_1
 wire [31:0] shift9;
 wire [31:0] res_adder;
 wire [31:0] res_mux_c1_1;
@@ -35,7 +35,7 @@ wire [31:0] shift3;
 reg [31:0] t;
 wire [31:0] s1_prod5;
 
-//ciclo 2
+// wire STAGE_2
 wire [31:0] s1_rotl7;
 wire [31:0] s0_tmp;
 wire [31:0] s1_tmp;
@@ -46,7 +46,7 @@ wire [31:0] s1_in_tmp;
 wire [31:0] s2_in_tmp;
 wire [31:0] s3_in_tmp;
 
-// multiplexer che selezionano seed_data (se facciamo reseed o partiamo a freddo) oppure il prossimo stato interno
+// mux that select seed_data (if we are doing reseed or if we are in a cold start) or the next internal state
 mux mux_input_s0 (
     .a (seed_data),
     .b (s0_tmp),
@@ -75,7 +75,7 @@ mux mux_input_s3 (
     .c (seed3_data_tmp)
 );
 
-// registri di stato
+// seed register
 register s0_r0 (
     .clk (clk),
     .rst_n (rst_n),
@@ -105,11 +105,11 @@ register s3_r3(
     .out (s3)
 );
 
-//controllo seed
+//check seed_zero
 
 assign seed_zero = (s0 | s1 | s2 | s3) == 32'd0;
 
-// ciclo 1
+// STAGE_1
 
 always_ff @(posedge clk or negedge rst_n) begin
     if(!rst_n)
@@ -118,9 +118,9 @@ always_ff @(posedge clk or negedge rst_n) begin
         t <= s1 << 5'd9;
 end
 
-assign shift2 = s1 << 5'd2; // shift per fare s1*5 => (X << 2 ) + X
+assign shift2 = s1 << 5'd2; // s1*5 => (X << 2 ) + X
 assign shift9 = s1 << 5'd9;
-assign shift3 = s1_rotl7 << 5'd3; //shift per fare ROTL32(s1 * 5, 7) * 9 => (X <<3 ) + X
+assign shift3 = s1_rotl7 << 5'd3; // ROTL32(s1 * 5, 7) * 9 => (X <<3 ) + X
 
 
 mux mux_c1_1(
@@ -150,7 +150,7 @@ register prod5 (
     .out (s1_prod5)
 );
 
-//ciclo 2
+// STAGE_2
 
 rotl rotl7(
     .x (s1_prod5),
@@ -158,8 +158,7 @@ rotl rotl7(
     .result (s1_rotl7)
 );
 
-// Logica sequenziale con stati aggiornati per ogni passo
-
+// next internal seed state logic
 
 wire [31:0] s2_n;
 wire [31:0] s3_n;
@@ -178,7 +177,7 @@ rotl rotl11(
 );
 
 
-// registri dei valori intermedi nel ciclo 2
+// intermediate register for seed in STAGE_2
 register tmp_r0 (
     .clk (clk),
     .rst_n (rst_n),
@@ -208,7 +207,7 @@ register tmp_r3(
     .out (s3_tmp)
 );
 
-//ciclo 3
+// STAGE_3
 
 register result_r (
     .clk (clk),

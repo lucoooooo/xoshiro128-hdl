@@ -1,5 +1,4 @@
 module control_unit(
-
     input clk,
     input rst_n,
     input seed_valid,
@@ -7,8 +6,6 @@ module control_unit(
     input reseed,
     input seed_zero,
     input result_ready,
-
-
     output busy,    
     output reg result_valid,
     output reg request_ready,
@@ -22,7 +19,6 @@ module control_unit(
     output reg commit_state_sel,
     output reg seed_error,
     output reg selector
-    //output reg [2:0] current_state // Ci serve per il modelsim
 );
     localparam LOAD_SEED = 3'b000;
     localparam IDLE = 3'b001;
@@ -114,7 +110,7 @@ module control_unit(
             STAGE_1: begin
                 next_state = STAGE_2;
                 selector = 1'b1;
-                c1 = 1'b1; //da controllare
+                c1 = 1'b1;
             end
             STAGE_2: begin
                 next_state = STAGE_3;

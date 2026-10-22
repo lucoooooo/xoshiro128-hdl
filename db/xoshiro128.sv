@@ -15,21 +15,21 @@ module xoshiro128(
     output[31:0] result_data,
     output busy
 );
-    //segnali vari
+    //signal generated in datapath for seed_error
     wire seed_zero;
 
-    //enable registri di stato interni
+    //write enable for internal state register
     wire en0;
     wire en1;
     wire en2;
     wire en3;
 
-    //enable non mi ricordo di cosa :)
+    //write enable for intermediate register of the fsm operative stages
     wire c1;
     wire c2;
     wire commit_state_sel;
 
-    wire selector; //select mux dell'adder
+    wire selector; //selector of mux
 
     //control unit
     control_unit cu (

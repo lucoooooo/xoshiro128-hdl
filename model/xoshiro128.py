@@ -26,14 +26,27 @@ def printformat(val):
     for i, x in enumerate(s):
         print(f"  s[{i}] = 0x{x:08X}")
 
+print("TEST 1\n")
 s = np.array([0x00000001,0x00000002,0x00000003,0x00000004],dtype=np.uint32)
 for i in range(0,3):
     val = next(s)
     printformat(val)
 
+print("\nTEST 5\n")
+hex_values_test5 = [
+    "00000001","33333333","00000003","00000004","00000001","33333334","00000003","00000004","00000001","D80B60B6","00000003","00000004","00000001","720B60B6","00000003","00000004","FFFFFFFF","FFFFFFFF","FFFFFFFF","FFFFFFFF","80000000","80000000","80000000","80000000"
+]
+
+for i in range(0,24,4):
+    chunk = [int(x, 16) for x in hex_values_test5[i:i+4]]
+    s = np.array(chunk, dtype=np.uint32)
+    val = next(s)
+    printformat(val)
+
+print("\nTEST 7\n")
 s = np.array([0x9E3779B9,0x4A8F2C1D,0xB3D5E067,0x1F84A6E2],dtype=np.uint32)
 
-hex_values = [
+hex_values_test7 = [
     "95608e8a", "2479a392", "3ba88007", "0ca66d2e", "9ce0f596",
     "26ac2407", "0b3c1df3", "7dc276f3", "fa74d092", "9113b8de",
     "98d829f2", "76ca7c43", "0043e8d8", "63c29d0a", "b3289b36",
@@ -46,7 +59,7 @@ hex_values = [
     "f744a2a0", "afb36961", "57f0b780", "f96fa508", "c3e861d4"
 ]
 
-res_test7 = np.array([int(x, 16) for x in hex_values], dtype=np.uint32)
+res_test7 = np.array([int(x, 16) for x in hex_values_test7], dtype=np.uint32)
 for i in range(0,50):
     val = next(s)
     if(val == res_test7[i]):
