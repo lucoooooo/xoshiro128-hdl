@@ -11,10 +11,6 @@ module datapath (
     input commit_state_sel,
     input selector,
     output seed_zero,
-    output [31:0] s0,
-    output [31:0] s1,
-    output [31:0] s2,
-    output [31:0] s3,
     output [31:0] result
 );
 
@@ -23,6 +19,11 @@ wire [31:0] seed0_data_tmp;
 wire [31:0] seed1_data_tmp;
 wire [31:0] seed2_data_tmp;
 wire [31:0] seed3_data_tmp;
+
+wire [31:0]s0;
+wire [31:0]s1;
+wire [31:0]s2;
+wire [31:0]s3;
 
 // ciclo 1
 wire [31:0] shift9;

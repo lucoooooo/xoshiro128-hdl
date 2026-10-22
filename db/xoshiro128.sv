@@ -24,13 +24,6 @@ module xoshiro128(
     wire en2;
     wire en3;
 
-    // registri di stato interni 4x32 [seed da 128 bit]
-    
-    wire [31:0]s0;
-    wire [31:0]s1;
-    wire [31:0]s2;
-    wire [31:0]s3;
-
     //enable non mi ricordo di cosa :)
     wire c1;
     wire c2;
@@ -76,10 +69,6 @@ module xoshiro128(
         .commit_state_sel (commit_state_sel),
         .selector (selector),
         .seed_zero (seed_zero),
-        .s0 (s0),
-        .s1 (s1),
-        .s2 (s2),
-        .s3 (s3),
         .result (result_data)
     );
 

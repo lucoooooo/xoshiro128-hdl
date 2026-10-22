@@ -9,6 +9,15 @@ module xoshiro128_tb;
     reg [31:0] seed_data;
     reg result_ready = 1'b0;
     reg [31:0] seeds[8];
+    reg [31:0] seeds_overflow[24];
+
+    // Stati
+    wire [31:0] s0;
+    wire [31:0] s1;
+    wire [31:0] s2;
+    wire [31:0] s3;
+
+
 
     // Outputs
     wire result_valid;
@@ -37,11 +46,21 @@ module xoshiro128_tb;
         .busy(busy)
     );
 
+
+
+
+    assign s0 = DUT.dp.s0;
+    assign s1 = DUT.dp.s1;
+    assign s2 = DUT.dp.s2;
+    assign s3 = DUT.dp.s3;
+
     initial #14.5 rst_n = 1'b1;
+
+
 
     initial begin
 
-        $readmemh("modelsim/tv/seeds.hex", seeds);
+        $readmemh("tv/seeds.hex", seeds);
 
         #15
 
@@ -57,20 +76,24 @@ module xoshiro128_tb;
 
 
         // Test 1: check primi 6 output -> SUPERATO
+
+        $display("-----TEST 1: CHECK FIRST 6 OUTPUTS-----");
         for (int i = 0; i < 6; i++) begin
             wait (request_ready) @ (posedge clk);
             request_valid = 1'b1;
             wait (result_valid) @ (posedge clk);
             result_ready = 1'b1;
             $display("Result %0d: %h", i, result_data);
+            if (i == 0) begin
+                $display("s0: %h, s1: %h, s2: %h, s3: %h", s0, s1, s2, s3);
+            end
         end
 
         @ (posedge clk);
         request_valid = 1'b0;
-
-
         // Test 2 e 3: reseed con inserimento di seed nullo -> SUPERATO
 
+        $display("-----TEST 2 E 3: RESEED WITH ALL SEEDS = 0-----");
         reseed = 1'b1;
 
         for (int i = 0; i < 4; i++) begin
@@ -83,19 +106,202 @@ module xoshiro128_tb;
         seed_valid = 1'b0;
         reseed = 1'b0;
 
+
         wait (seed_error) @ (posedge clk);
 
         $display("Seed error: %b", seed_error);
 
+        rst_n = 1'b0;
+        #14.5 rst_n = 1'b1;
+        // Test 4: output backpressure -> SUPERATO
+        $display("-----TEST 4: OUTPUT BACKPRESSURE-----");
+        // Abbiamo fatto il reseed con seedzero, reinseriamo dei seed validi
+        for (int i = 0; i < 4; i++) begin
+            wait(seed_ready) @ (posedge clk);
+            seed_data = seeds[i];
+            seed_valid = 1'b1;
+        end
 
-        // Test 4: output backpressure -> TODO
+        @ (posedge clk);
+        seed_valid = 1'b0;
+        result_ready = 1'b0;
 
-        // Test 5: arithmetic overflow -> TODO
+        wait (request_ready) @ (posedge clk);
+        request_valid = 1'b1;
+        wait (result_valid) @ (posedge clk);
+
+        @ (posedge clk) $display("s0: %h, s1: %h, s2: %h, s3: %h", s0, s1, s2, s3);
+        @ (posedge clk) $display("s0: %h, s1: %h, s2: %h, s3: %h", s0, s1, s2, s3);
+        @ (posedge clk) $display("s0: %h, s1: %h, s2: %h, s3: %h", s0, s1, s2, s3);
+        result_ready = 1'b1;
+
+        $display("Result: %h", result_data);
+
+
+        rst_n = 1'b0;
+        #14.5 rst_n = 1'b1;
+
+        // Test 5: arithmetic overflow -> SUPERATO
+        $display("-----TEST 5: ARITHMETIC OVERFLOW-----");
+        $readmemh("tv/overflow.hex", seeds_overflow);
+
+        for (int i = 0; i < 6; i++) begin
+            // Ogni i è un test
+            for (int j = i*4; j < i*4 + 4; j++) begin
+                wait(seed_ready) @ (posedge clk);
+                seed_data = seeds_overflow[j];
+                seed_valid = 1'b1;
+            end
+
+            @ (posedge clk);
+            seed_valid = 1'b0;
+            reseed = 1'b0;
+
+            wait (request_ready) @ (posedge clk);
+            request_valid = 1'b1;
+            wait (result_valid) @ (posedge clk);
+            result_ready = 1'b1;
+            $display("Result %0d: %h", i, result_data);
+            $display("s0: %h, s1: %h, s2: %h, s3: %h", s0, s1, s2, s3);
+
+            @ (posedge clk);
+            request_valid = 1'b0;
+            reseed = 1'b1;
+        end
+
+        reseed = 1'b0;
+
+        rst_n = 1'b0;
+        #14.5 rst_n = 1'b1;
 
         // Test 6: reset during every operating phase -> TODO
+        $display("-----TEST 6: RESET DURING EVERY OPERATING PHASE-----");
 
-        // Test 7: several consecutive requests -> TODO
-        
+        // Reset nello stato LOAD_SEED a metà
+        for(int i = 0; i < 4; i++) begin
+            if (i == 2) begin
+                #12 rst_n = 1'b0;
+                #14.5 rst_n = 1'b1;
+                break;
+            end
+            wait(seed_ready) @ (posedge clk);
+            seed_data = seeds[i];
+            seed_valid = 1'b1;
+        end
+
+        seed_valid = 1'b0;
+
+        $display("Reset during LOAD_SEED");
+        $display("s0: %h, s1: %h, s2: %h, s3: %h", s0, s1, s2, s3);
+
+
+        // Se il reset ha funzionato, torniamo in LOAD_SEED e carichiamo 4 seed
+        for(int i = 0; i < 4; i++) begin
+            wait(seed_ready) @ (posedge clk);
+            seed_data = seeds[i];
+            seed_valid = 1'b1;
+        end
+
+        @ (posedge clk);
+        seed_valid = 1'b0;
+
+        // Reset nello stato IDLE
+        #11.5 rst_n = 1'b0;
+        #14.5 rst_n = 1'b1;
+
+        $display("Reset during IDLE");
+        $display("s0: %h, s1: %h, s2: %h, s3: %h", s0, s1, s2, s3);
+
+        @ (posedge clk);
+
+        // Se il reset ha funzionato siamo in LOAD_SEED, ricarichiamo 4 seed
+        for(int i = 0; i < 4; i++) begin
+            wait(seed_ready) @ (posedge clk);
+            seed_data = seeds[i];
+            seed_valid = 1'b1;
+        end
+
+        @ (posedge clk);
+        seed_valid = 1'b0;
+
+        // Reset durante il ciclo 1
+        wait (request_ready) @ (posedge clk);
+        request_valid = 1'b1;
+        #11.5 rst_n = 1'b0;
+        #14.5 rst_n = 1'b1;
+        request_valid = 1'b0;
+
+        $display("Reset during STAGE 1");
+        $display("s0: %h, s1: %h, s2: %h, s3: %h", s0, s1, s2, s3);
+
+
+        // Se il reset ha funzionato siamo in LOAD_SEED, ricarichiamo 4 seed
+        for(int i = 0; i < 4; i++) begin
+            wait(seed_ready) @ (posedge clk);
+            seed_data = seeds[i];
+            seed_valid = 1'b1;
+        end
+
+        @ (posedge clk);
+        seed_valid = 1'b0;
+
+        // Si manda una nuova richiesta, reset durante il ciclo 2
+        wait (request_ready) @ (posedge clk);
+        request_valid = 1'b1;
+        #21.5 rst_n = 1'b0;
+        #14.5 rst_n = 1'b1;
+        request_valid = 1'b0;
+
+        $display("Reset during STAGE 2");
+        $display("s0: %h, s1: %h, s2: %h, s3: %h", s0, s1, s2, s3);
+
+        // Se il reset ha funzionato siamo in LOAD_SEED, ricarichiamo 4 seed
+        for(int i = 0; i < 4; i++) begin
+            wait(seed_ready) @ (posedge clk);
+            seed_data = seeds[i];
+            seed_valid = 1'b1;
+        end
+
+        @ (posedge clk);
+        seed_valid = 1'b0;
+
+        // Si manda una nuova richiesta e reset al ciclo 3
+        wait (request_ready) @ (posedge clk);
+        request_valid = 1'b1;
+
+        #31.5 rst_n = 1'b0;
+        #14.5 rst_n = 1'b1;
+
+        request_valid = 1'b0;
+        result_ready = 1'b0;
+
+        $display("Reset during STAGE 3");
+        $display("s0: %h, s1: %h, s2: %h, s3: %h", s0, s1, s2, s3);
+
+        // Se il reset ha funzionato siamo in LOAD_SEED, ricarichiamo 4 seed
+        for(int i = 0; i < 4; i++) begin
+            wait(seed_ready) @ (posedge clk);
+            seed_data = seeds[i];
+            seed_valid = 1'b1;
+        end
+
+        @ (posedge clk);
+        seed_valid = 1'b0;
+
+        // Si manda una nuova richiesta
+        wait (request_ready) @ (posedge clk);
+        request_valid = 1'b1;
+
+        wait (result_valid) @ (posedge clk);
+        #2 rst_n = 1'b0;
+        #14.5 rst_n = 1'b1;
+
+
+        $display("Reset during DONE");
+        $display("s0: %h, s1: %h, s2: %h, s3: %h", s0, s1, s2, s3);
+
+        // Test 7: several consecutive requests -> SUPERATO
+        $display("-----TEST 7: SEVERAL CONSECUTIVE REQUESTS-----");
         for (int i = 4; i < 8; i++) begin
             wait(seed_ready) @ (posedge clk);
             seed_data = seeds[i];
@@ -104,6 +310,7 @@ module xoshiro128_tb;
 
         @ (posedge clk);
         seed_valid = 1'b0;
+        reseed = 1'b0;
 
         for (int i = 0; i < 50; i++) begin
             wait (request_ready) @ (posedge clk);
@@ -115,7 +322,6 @@ module xoshiro128_tb;
 
         @ (posedge clk);
         request_valid = 1'b0;
-        
         $stop;
         
     end
