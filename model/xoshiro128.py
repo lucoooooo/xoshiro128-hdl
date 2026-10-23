@@ -1,9 +1,11 @@
 import numpy as np
 
+# util functions
+
 def rotl(x,n):
     return np.uint32((x<<n) | (x>>(32-n)))
 
-def next(s):
+def next(s):  # XOSHIRO128**
     result = np.uint32(rotl(s[1] * 5, 7) * 9)
 
     t = np.uint32(s[1] << 9)
@@ -19,54 +21,70 @@ def next(s):
 
     return result
 
-def printformat(val):
-    print(f"Decimale: {val}")
+def printformat(val, s):
     print(f"Hex:      0x{val:08X}")
-    print("Nuovo stato s:")
+    print("New internal state s:")
     for i, x in enumerate(s):
         print(f"  s[{i}] = 0x{x:08X}")
 
-print("TEST 1\n")
-s = np.array([0x00000001,0x00000002,0x00000003,0x00000004],dtype=np.uint32)
-for i in range(0,3):
-    val = next(s)
-    printformat(val)
 
-print("\nTEST 5\n")
-hex_values_test5 = [
-    "00000001","33333333","00000003","00000004","00000001","33333334","00000003","00000004","00000001","D80B60B6","00000003","00000004","00000001","720B60B6","00000003","00000004","FFFFFFFF","FFFFFFFF","FFFFFFFF","FFFFFFFF","80000000","80000000","80000000","80000000"
-]
+# TEST_1 ===> first six outputs from specs
 
-for i in range(0,24,4):
-    chunk = [int(x, 16) for x in hex_values_test5[i:i+4]]
-    s = np.array(chunk, dtype=np.uint32)
-    val = next(s)
-    printformat(val)
+def test_1():  
+    print("-----TEST 5: FIRST SIX OUTPUTS FROM SPECS-----\n")
+    s = np.array([0x00000001,0x00000002,0x00000003,0x00000004],dtype=np.uint32)
+    for i in range(0,3):
+        val = next(s)
+        printformat(val,s)
 
-print("\nTEST 7\n")
-s = np.array([0x9E3779B9,0x4A8F2C1D,0xB3D5E067,0x1F84A6E2],dtype=np.uint32)
 
-hex_values_test7 = [
-    "95608e8a", "2479a392", "3ba88007", "0ca66d2e", "9ce0f596",
-    "26ac2407", "0b3c1df3", "7dc276f3", "fa74d092", "9113b8de",
-    "98d829f2", "76ca7c43", "0043e8d8", "63c29d0a", "b3289b36",
-    "d874544d", "8c81b12c", "1018589c", "5cf979c4", "e8202d79",
-    "46dfde93", "a0177f93", "643750d8", "3907b12b", "4e28e23c",
-    "f2fd02df", "30664529", "2fdf4ea5", "fe397879", "5826f963",
-    "c328efbf", "7a258d79", "ed0b50ac", "b13dc1fc", "2e3e5ede",
-    "7c519fb2", "e074050d", "7605736f", "d38d0c9e", "41c3dada",
-    "5840d004", "29d69027", "783a00a8", "349dfd11", "208c1a87",
-    "f744a2a0", "afb36961", "57f0b780", "f96fa508", "c3e861d4"
-]
+#TEST_5 ===> arithmetic overflow
 
-res_test7 = np.array([int(x, 16) for x in hex_values_test7], dtype=np.uint32)
-for i in range(0,50):
-    val = next(s)
-    if(val == res_test7[i]):
-        print(f"Result {i} uguale  SV <-> PYTHON")
-        # printformat(val)
-    else:
-        print(f"Result {i} ho ottenuto val: {val} ma doveva essere: {res_test7[i]} \n")
+def test_5():
+    print("\n-----TEST 5: ARITHMETIC OVERFLOW-----\n")
+    tv_test_5= [
+        "00000001","33333333","00000003","00000004","00000001","33333334","00000003","00000004","00000001","D80B60B6","00000003","00000004","00000001","720B60B6","00000003","00000004","FFFFFFFF","FFFFFFFF","FFFFFFFF","FFFFFFFF","80000000","80000000","80000000","80000000"
+    ]
+
+    for i in range(0,24,4):
+        seeds = [int(x, 16) for x in tv_test_5[i:i+4]]
+        s = np.array(seeds, dtype=np.uint32)
+        val = next(s)
+        printformat(val,s)
+
+
+#TEST_7 ===> several consecutive request
+
+def test_7(): 
+    print("\n-----TEST 7: SEVERAL CONSECUTIVE REQUEST-----\n")
+    s = np.array([0x9E3779B9,0x4A8F2C1D,0xB3D5E067,0x1F84A6E2],dtype=np.uint32)
+
+    res_values_test7 = [
+        "95608e8a", "2479a392", "3ba88007", "0ca66d2e", "9ce0f596",
+        "26ac2407", "0b3c1df3", "7dc276f3", "fa74d092", "9113b8de",
+        "98d829f2", "76ca7c43", "0043e8d8", "63c29d0a", "b3289b36",
+        "d874544d", "8c81b12c", "1018589c", "5cf979c4", "e8202d79",
+        "46dfde93", "a0177f93", "643750d8", "3907b12b", "4e28e23c",
+        "f2fd02df", "30664529", "2fdf4ea5", "fe397879", "5826f963",
+        "c328efbf", "7a258d79", "ed0b50ac", "b13dc1fc", "2e3e5ede",
+        "7c519fb2", "e074050d", "7605736f", "d38d0c9e", "41c3dada",
+        "5840d004", "29d69027", "783a00a8", "349dfd11", "208c1a87",
+        "f744a2a0", "afb36961", "57f0b780", "f96fa508", "c3e861d4"
+    ]
+
+    res_test7 = np.array([int(x, 16) for x in res_values_test7], dtype=np.uint32)
+    for i in range(0,50):
+        val = next(s)
+        if(val == res_test7[i]):
+            print(f"\nSame result {i} of HW implementation")
+            printformat(val,s)
+        else:
+            print(f"Result {i} => obtained value: {val} /\\ expected value: {res_test7[i]} \n")
+
+test_1()
+test_5()
+test_7()
+
 
 # Result 0: 95608e8a
 # Result 1: 2479a392
