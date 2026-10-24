@@ -111,13 +111,6 @@ assign seed_zero = (s0 | s1 | s2 | s3) == 32'd0;
 
 // STAGE_1
 
-always_ff @(posedge clk or negedge rst_n) begin
-    if(!rst_n)
-        t <= 32'd0;
-    else if (c1)
-        t <= s1 << 5'd9;
-end
-
 assign shift2 = s1 << 5'd2; // s1*5 => (X << 2 ) + X
 assign shift9 = s1 << 5'd9;
 assign shift3 = s1_rotl7 << 5'd3; // ROTL32(s1 * 5, 7) * 9 => (X <<3 ) + X
@@ -149,6 +142,14 @@ register prod5 (
     .data (res_adder),
     .out (s1_prod5)
 );
+register t_reg (
+    .clk (clk),
+    .rst_n (rst_n),
+    .we (c1),
+    .data (shift9),
+    .out (t)
+);
+
 
 // STAGE_2
 

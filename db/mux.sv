@@ -5,4 +5,4 @@ module mux(
     output[31:0] c 
 );
     assign c = sel ? b : a;
-endmodule;
+endmodule

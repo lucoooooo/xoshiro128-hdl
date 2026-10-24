@@ -4,4 +4,4 @@ module adder(
     output[31:0] c
 );
     assign c = a + b;
-endmodule;
+endmodule
