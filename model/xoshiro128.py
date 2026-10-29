@@ -21,17 +21,18 @@ def next(s):  # XOSHIRO128**
 
     return result
 
-def printformat(val, s):
-    print(f"Hex:      0x{val:08X}")
-    print("New internal state s:")
+def printformat(val, s, i = 0):
+    print(f"Result {i}:      0x{val:08X}")
+    print("New internal state s:", end="")
     for i, x in enumerate(s):
-        print(f"  s[{i}] = 0x{x:08X}")
+        print(f"  s[{i}] = 0x{x:08X}  ",end="")
+    print("\n")
 
 
 # TEST_1 ===> first six outputs from specs
 
 def test_1():  
-    print("-----TEST 5: FIRST SIX OUTPUTS FROM SPECS-----\n")
+    print("-----TEST 1: FIRST SIX OUTPUTS FROM SPECS-----\n")
     s = np.array([0x00000001,0x00000002,0x00000003,0x00000004],dtype=np.uint32)
     for i in range(0,3):
         val = next(s)
@@ -76,8 +77,8 @@ def test_7():
     for i in range(0,50):
         val = next(s)
         if(val == res_test7[i]):
-            print(f"\nSame result {i} of HW implementation")
-            printformat(val,s)
+            #print(f"\nSame result {i} of HW implementation")
+            printformat(val,s,i)
         else:
             print(f"Result {i} => obtained value: {val} /\\ expected value: {res_test7[i]} \n")
 
