@@ -165,7 +165,7 @@ module xoshiro128_tb;
             wait (result_valid) @ (posedge clk);
             result_ready = 1'b1;
             $display("Result %0d: %h", i, result_data);
-            $display("s0: %h, s1: %h, s2: %h, s3: %h", s0, s1, s2, s3);
+            //$display("s0: %h, s1: %h, s2: %h, s3: %h", s0, s1, s2, s3);
 
             @ (posedge clk);
             request_valid = 1'b0;
@@ -321,7 +321,7 @@ module xoshiro128_tb;
             wait (result_valid) @ (posedge clk);
             result_ready = 1'b1;
             $display("Result %0d: %h", i, result_data);
-            $display("s0: %h, s1: %h, s2: %h, s3: %h", s0, s1, s2, s3);
+            //$display("s0: %h, s1: %h, s2: %h, s3: %h", s0, s1, s2, s3);
         end
 
         @ (posedge clk);

@@ -21,27 +21,28 @@ def next(s):  # XOSHIRO128**
 
     return result
 
-def printformat(val, s, i = 0):
+def printformat(val, s, verbose = 0,i = 0):
     print(f"Result {i}:      0x{val:08X}")
-    print("New internal state s:", end="")
-    for i, x in enumerate(s):
-        print(f"  s[{i}] = 0x{x:08X}  ",end="")
-    print("\n")
+    if(verbose):
+        print("New internal state s:", end="")
+        for i, x in enumerate(s):
+            print(f"  s[{i}] = 0x{x:08X}  ",end="")
+        print("\n")
 
 
 # TEST_1 ===> first six outputs from specs
 
-def test_1():  
+def test_1(verbose):  
     print("-----TEST 1: FIRST SIX OUTPUTS FROM SPECS-----\n")
     s = np.array([0x00000001,0x00000002,0x00000003,0x00000004],dtype=np.uint32)
-    for i in range(0,3):
+    for i in range(0,6):
         val = next(s)
-        printformat(val,s)
+        printformat(val,s,verbose,i)
 
 
 #TEST_5 ===> arithmetic overflow
 
-def test_5():
+def test_5(verbose):
     print("\n-----TEST 5: ARITHMETIC OVERFLOW-----\n")
     tv_test_5= [
         "00000001","33333333","00000003","00000004","00000001","33333334","00000003","00000004","00000001","D80B60B6","00000003","00000004","00000001","720B60B6","00000003","00000004","FFFFFFFF","FFFFFFFF","FFFFFFFF","FFFFFFFF","80000000","80000000","80000000","80000000"
@@ -51,12 +52,12 @@ def test_5():
         seeds = [int(x, 16) for x in tv_test_5[i:i+4]]
         s = np.array(seeds, dtype=np.uint32)
         val = next(s)
-        printformat(val,s)
+        printformat(val,s,verbose, int(i/4))
 
 
 #TEST_7 ===> several consecutive request
 
-def test_7(): 
+def test_7(verbose): 
     print("\n-----TEST 7: SEVERAL CONSECUTIVE REQUEST-----\n")
     s = np.array([0x9E3779B9,0x4A8F2C1D,0xB3D5E067,0x1F84A6E2],dtype=np.uint32)
 
@@ -78,13 +79,15 @@ def test_7():
         val = next(s)
         if(val == res_test7[i]):
             #print(f"\nSame result {i} of HW implementation")
-            printformat(val,s,i)
+            printformat(val,s,verbose,i)
         else:
             print(f"Result {i} => obtained value: {val} /\\ expected value: {res_test7[i]} \n")
 
-test_1()
-test_5()
-test_7()
+verbose = 0
+test_1(verbose)
+test_1(verbose)
+test_5(verbose)
+test_7(verbose)
 
 
 # Result 0: 95608e8a
