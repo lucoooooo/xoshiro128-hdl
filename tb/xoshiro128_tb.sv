@@ -16,6 +16,7 @@ module xoshiro128_tb;
     wire [31:0] s1;
     wire [31:0] s2;
     wire [31:0] s3;
+    wire [2:0] current_state;
 
 
 
@@ -53,6 +54,7 @@ module xoshiro128_tb;
     assign s1 = DUT.dp.s1;
     assign s2 = DUT.dp.s2;
     assign s3 = DUT.dp.s3;
+    assign current_state = DUT.cu.current_state;
 
     initial #14.5 rst_n = 1'b1;
 
@@ -94,6 +96,7 @@ module xoshiro128_tb;
 
         $display("-----TEST 2 E 3: RESEED WITH ALL SEEDS = 0-----");
         reseed = 1'b1;
+        $display("Stato corrente: %b", current_state);
 
         for (int i = 0; i < 4; i++) begin
             wait(seed_ready) @ (posedge clk);
