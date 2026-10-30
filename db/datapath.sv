@@ -36,7 +36,8 @@ reg [31:0] t;
 wire [31:0] s1_prod5;
 
 // wire STAGE_2
-wire [31:0] s1_rotl7;
+wire [31:0] res_rotl7;
+wire [31:0] s1rotl7
 wire [31:0] s0_tmp;
 wire [31:0] s1_tmp;
 wire [31:0] s2_tmp;
@@ -113,11 +114,11 @@ assign seed_zero = (s0 | s1 | s2 | s3) == 32'd0;
 
 assign shift2 = s1 << 5'd2; // s1*5 => (X << 2 ) + X
 assign shift9 = s1 << 5'd9;
-assign shift3 = s1_rotl7 << 5'd3; // ROTL32(s1 * 5, 7) * 9 => (X <<3 ) + X
+assign shift3 = s1rotl7 << 5'd3; // ROTL32(s1 * 5, 7) * 9 => (X <<3 ) + X
 
 
 mux mux_c1_1(
-    .a (s1_rotl7), 
+    .a (s1rotl7), 
     .b (s1),
     .sel (selector),
     .c (res_mux_c1_1)
@@ -156,8 +157,16 @@ register t_reg (
 rotl rotl7(
     .x (s1_prod5),
     .n (5'd7),
-    .result (s1_rotl7)
+    .result (res_rotl7)
 );
+
+register reg_s1rotl7(
+    .clk (clk),
+    .rst_n (rst_n),
+    .we (c2),
+    .data (res_rotl7),
+    .out(s1rotl7)
+)
 
 // next internal seed state logic
 
