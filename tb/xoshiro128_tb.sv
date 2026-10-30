@@ -81,6 +81,8 @@ module xoshiro128_tb;
         for (int i = 0; i < 6; i++) begin
             wait (request_ready) @ (posedge clk);
             request_valid = 1'b1;
+            @ (posedge clk);
+            request_valid = 1'b0;
             wait (result_valid) @ (posedge clk);
             result_ready = 1'b1;
             $display("Result %0d: %h", i, result_data);
@@ -88,9 +90,6 @@ module xoshiro128_tb;
                 $display("s0: %h, s1: %h, s2: %h, s3: %h", s0, s1, s2, s3);
             end
         end
-
-        @ (posedge clk);
-        request_valid = 1'b0;
         // Test 2 e 3: reseed & seed = 128'h0 -> PASSED
 
         $display("-----TEST 2 E 3: RESEED WITH ALL SEEDS = 0-----");
