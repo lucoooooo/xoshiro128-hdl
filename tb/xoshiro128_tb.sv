@@ -141,8 +141,8 @@ module xoshiro128_tb;
 
         $display("Result: %h", result_data);
 
-
-        rst_n = 1'b0;
+        #20 // go in idle
+        @ (posedge clk) rst_n = 1'b0;
         #14.5 rst_n = 1'b1;
 
         // Test 5: arithmetic overflow -> PASSED
