@@ -37,7 +37,7 @@ wire [31:0] s1_prod5;
 
 // wire STAGE_2
 wire [31:0] res_rotl7;
-wire [31:0] s1rotl7
+wire [31:0] s1rotl7;
 wire [31:0] s0_tmp;
 wire [31:0] s1_tmp;
 wire [31:0] s2_tmp;
@@ -166,7 +166,7 @@ register reg_s1rotl7(
     .we (c2),
     .data (res_rotl7),
     .out(s1rotl7)
-)
+);
 
 // next internal seed state logic
 
