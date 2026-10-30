@@ -132,6 +132,8 @@ module xoshiro128_tb;
 
         wait (request_ready) @ (posedge clk);
         request_valid = 1'b1;
+        @ (posedge clk);
+        request_valid = 1'b0;
         wait (result_valid) @ (posedge clk);
 
         @ (posedge clk) $display("s0: %h, s1: %h, s2: %h, s3: %h", s0, s1, s2, s3);
@@ -164,6 +166,8 @@ module xoshiro128_tb;
 
             wait (request_ready) @ (posedge clk);
             request_valid = 1'b1;
+            @ (posedge clk);
+            request_valid = 1'b0;
             wait (result_valid) @ (posedge clk);
             result_ready = 1'b1;
             $display("Result %0d: %h", i, result_data);
@@ -296,6 +300,8 @@ module xoshiro128_tb;
         // operating phases
         wait (request_ready) @ (posedge clk);
         request_valid = 1'b1;
+        @ (posedge clk);
+        request_valid = 1'b0;
 
         // reset during DONE
         wait (result_valid) @ (posedge clk);
@@ -320,6 +326,8 @@ module xoshiro128_tb;
         for (int i = 0; i < 50; i++) begin
             wait (request_ready) @ (posedge clk);
             request_valid = 1'b1;
+            @ (posedge clk);
+            request_valid = 1'b0;
             wait (result_valid) @ (posedge clk);
             result_ready = 1'b1;
             $display("Result %0d: %h", i, result_data);
